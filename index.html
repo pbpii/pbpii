@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendataan SPPI KDKMP 2026 | PII</title>
+  <?!= include("style"); ?>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────────── -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-logo">🏢</div>
+    <div class="header-text">
+      <h1>Sistem Pendataan SPPI KDKMP 2026</h1>
+      <p>Kader Pelajar Islam Indonesia (PII)</p>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" data-page="form">📋 Formulir</button>
+      <button class="nav-btn" data-page="admin">🔒 Admin</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── TOAST CONTAINER ────────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── LOADING OVERLAY ────────────────────────────────────── -->
+<div class="overlay" id="loadingOverlay">
+  <div class="overlay-card">
+    <div class="overlay-spinner"></div>
+    <div class="overlay-title">Memproses Data</div>
+    <div class="overlay-sub">Mohon tunggu sebentar...</div>
+    <div class="overlay-steps">
+      <div class="overlay-step" data-os="1">
+        <span class="step-bullet"></span> Membaca file PDF
+      </div>
+      <div class="overlay-step" data-os="2">
+        <span class="step-bullet"></span> Mengunggah ke Google Drive
+      </div>
+      <div class="overlay-step" data-os="3">
+        <span class="step-bullet"></span> Mengekstrak & memvalidasi data
+      </div>
+      <div class="overlay-step" data-os="4">
+        <span class="step-bullet"></span> Menyimpan ke database
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECTION: FORM -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="section-form">
+<div class="main-wrap">
+
+  <!-- Progress Bar -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Progress Pengisian</span>
+      <span class="step-text" id="stepText">Langkah 1 dari 4</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+  </div>
+
+  <!-- Success Card (tersembunyi) -->
+  <div class="card success-card" id="successCard">
+    <div class="success-icon">🎉</div>
+    <h2>Pendaftaran Berhasil!</h2>
+    <p>Data kamu telah tercatat dalam sistem pendataan SPPI KDKMP 2026 PII.</p>
+    <div class="success-detail">
+      <div class="detail-row"><span class="detail-label">Nama</span><span class="detail-value" id="resNama">-</span></div>
+      <div class="detail-row"><span class="detail-label">NIK</span><span class="detail-value" id="resNIK">-</span></div>
+      <div class="detail-row"><span class="detail-label">No. Registrasi</span><span class="detail-value" id="resNoReg">-</span></div>
+      <div class="detail-row"><span class="detail-label">Formasi</span><span class="detail-value" id="resFormasi">-</span></div>
+      <div class="detail-row"><span class="detail-label">Jabatan SPPI</span><span class="detail-value" id="resJabatan">-</span></div>
+      <div class="detail-row"><span class="detail-label">Jenjang PII</span><span class="detail-value" id="resJenjang">-</span></div>
+      <div class="detail-row"><span class="detail-label">Tempat / Tanggal Lahir</span><span class="detail-value" id="resTTL">-</span></div>
+      <div class="detail-row"><span class="detail-label">Jenis Kelamin</span><span class="detail-value" id="resJK">-</span></div>
+    </div>
+    <a id="fileLinkBtn" class="file-link-btn" href="#" target="_blank" style="display:none;margin-bottom:16px;">
+      📄 Lihat Kartu Pendaftaran di Drive
+    </a>
+    <br><br>
+    <button class="btn btn-primary" onclick="resetForm()" style="max-width:280px;margin:0 auto;">
+      ➕ Daftarkan Kader Lain
+    </button>
+  </div>
+
+  <!-- Warning Box -->
+  <div class="warning-box" id="warningBox">
+    <span>⚠️</span>
+    <div>
+      <strong>Perhatian — Data Tidak Cocok dengan Kartu:</strong>
+      <ul></ul>
+      <small>Data tetap tersimpan. Silakan hubungi panitia jika ada kesalahan.</small>
+    </div>
+  </div>
+
+  <!-- FORM SECTION -->
+  <div id="formSection">
+  <form id="sppiForm" onsubmit="return false;">
+
+    <!-- ── CARD 1: Data Pribadi ───────────────────────────── -->
+    <div class="card form-card" data-step="1">
+      <div class="card-title">
+        <div class="card-title-icon">👤</div>
+        Data Pribadi
+      </div>
+      <div class="field-group">
+
+        <div class="field">
+          <label for="nama">Nama Lengkap <span class="req">*</span></label>
+          <input type="text" id="nama" placeholder="Sesuai KTP / Kartu Tanda Penduduk" autocomplete="name">
+          <div class="field-error"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="nik">NIK <span class="req">*</span></label>
+            <input type="text" id="nik" placeholder="16 digit angka" maxlength="16" inputmode="numeric">
+            <div class="field-hint">Nomor Induk Kependudukan (16 digit)</div>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="noReg">No. Registrasi SPPI <span class="req">*</span></label>
+            <input type="text" id="noReg" placeholder="Contoh: SPPI-2026-XXXXX">
+            <div class="field-error"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="institusi">Institusi Pendidikan <span class="req">*</span></label>
+          <input type="text" id="institusi" placeholder="Nama universitas / perguruan tinggi">
+          <div class="field-error"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="whatsapp">No. WhatsApp Aktif <span class="req">*</span></label>
+            <input type="tel" id="whatsapp" placeholder="628xxxxxxxxxx" inputmode="tel">
+            <div class="field-hint">Format: 62xxxxxxxxxx (tanpa +)</div>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="email@contoh.com" autocomplete="email">
+            <div class="field-hint">Sama dengan email SPPI</div>
+            <div class="field-error"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CARD 2: Data SPPI ──────────────────────────────── -->
+    <div class="card form-card" data-step="2">
+      <div class="card-title">
+        <div class="card-title-icon">🏛️</div>
+        Data SPPI
+      </div>
+      <div class="field-group">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="formasi">Formasi <span class="req">*</span></label>
+            <select id="formasi">
+              <option value="">-- Pilih Formasi --</option>
+              <option value="KDKMP">KDKMP — Koperasi Desa/Kelurahan Merah Putih</option>
+              <option value="KNMP">KNMP — Kampung Nelayan Merah Putih</option>
+            </select>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="jabatan">Jabatan SPPI <span class="req">*</span></label>
+            <select id="jabatan" disabled>
+              <option value="">-- Pilih Formasi dulu --</option>
+            </select>
+            <div class="field-error"></div>
+          </div>
+        </div>
+
+        <div style="background:var(--blue-50);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--blue-700);">
+          <strong>ℹ️ Info Formasi:</strong><br>
+          <b>KDKMP</b>: Manajer KDKMP &nbsp;|&nbsp;
+          <b>KNMP</b>: Manajer Operasional, Kepala Produksi, Penjamin Mutu, Administrasi Keuangan
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CARD 3: Data PII ───────────────────────────────── -->
+    <div class="card form-card" data-step="3">
+      <div class="card-title">
+        <div class="card-title-icon">🌙</div>
+        Data Organisasi PII
+      </div>
+      <div class="field-group">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="jenjangPII">Jenjang Kepengurusan <span class="req">*</span></label>
+            <select id="jenjangPII">
+              <option value="">-- Pilih Jenjang --</option>
+              <option value="PB PII">PB PII — Pengurus Besar</option>
+              <option value="PW PII">PW PII — Pengurus Wilayah</option>
+            </select>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="jabatanPII">Jabatan di PII <span class="req">*</span></label>
+            <input type="text" id="jabatanPII" placeholder="Contoh: Sekretaris Jenderal">
+            <div class="field-error"></div>
+          </div>
+        </div>
+
+        <!-- PW field (kondisional) -->
+        <div class="field" id="pwField" style="display:none;">
+          <label for="pwPII">Asal PW PII (Provinsi) <span class="req">*</span></label>
+          <select id="pwPII">
+            <option value="">-- Pilih Provinsi --</option>
+            <option>Aceh</option><option>Sumatera Utara</option><option>Sumatera Barat</option>
+            <option>Riau</option><option>Kepulauan Riau</option><option>Jambi</option>
+            <option>Bengkulu</option><option>Sumatera Selatan</option><option>Bangka Belitung</option>
+            <option>Lampung</option><option>DKI Jakarta</option><option>Jawa Barat</option>
+            <option>Banten</option><option>Jawa Tengah</option><option>DI Yogyakarta</option>
+            <option>Jawa Timur</option><option>Bali</option><option>Nusa Tenggara Barat</option>
+            <option>Nusa Tenggara Timur</option><option>Kalimantan Barat</option>
+            <option>Kalimantan Tengah</option><option>Kalimantan Selatan</option>
+            <option>Kalimantan Timur</option><option>Kalimantan Utara</option>
+            <option>Sulawesi Utara</option><option>Gorontalo</option><option>Sulawesi Tengah</option>
+            <option>Sulawesi Barat</option><option>Sulawesi Selatan</option><option>Sulawesi Tenggara</option>
+            <option>Maluku</option><option>Maluku Utara</option><option>Papua Barat</option>
+            <option>Papua Barat Daya</option><option>Papua</option><option>Papua Pegunungan</option>
+            <option>Papua Selatan</option><option>Papua Tengah</option>
+          </select>
+          <div class="field-error"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CARD 4: Upload File ────────────────────────────── -->
+    <div class="card form-card" data-step="4">
+      <div class="card-title">
+        <div class="card-title-icon">📎</div>
+        Kartu Pendaftaran SPPI
+      </div>
+
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="fileInput" accept="application/pdf">
+        <div class="upload-main">
+          <div class="upload-icon">📄</div>
+          <div class="upload-title">Klik atau seret file PDF ke sini</div>
+          <div class="upload-sub">Format: PDF saja &nbsp;·&nbsp; Maks. 5 MB</div>
+        </div>
+      </div>
+
+      <div class="upload-preview" id="filePreview">
+        <span class="preview-icon">📄</span>
+        <div>
+          <div class="preview-name" id="previewName">-</div>
+          <div class="preview-size" id="previewSize">-</div>
+        </div>
+        <button class="preview-remove" id="removeFile" title="Hapus file">✕</button>
+      </div>
+
+      <div style="margin-top:10px;font-size:12.5px;color:var(--gray-400);">
+        💡 Upload Kartu Pendaftaran SPPI resmi yang diterima dari panitia. Data akan diverifikasi otomatis.
+      </div>
+    </div>
+
+    <!-- ── SUBMIT ─────────────────────────────────────────── -->
+    <div style="margin-top:8px;">
+      <button type="button" class="btn btn-primary" id="submitBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">🚀 Kirim Data Pendaftaran</span>
+      </button>
+      <p style="text-align:center;font-size:12px;color:var(--gray-400);margin-top:12px;">
+        Dengan mengirim data ini, kamu menyatakan bahwa informasi yang diberikan adalah benar dan dapat dipertanggungjawabkan.
+      </p>
+    </div>
+
+  </form>
+  </div><!-- end #formSection -->
+
+</div><!-- end .main-wrap -->
+</div><!-- end #section-form -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SECTION: ADMIN -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="section-admin" style="display:none;">
+
+  <!-- Login Admin -->
+  <div class="admin-login" id="adminLoginForm">
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon">🔒</div>Panel Admin</div>
+      <div class="field">
+        <label>Password Admin</label>
+        <input type="password" id="adminPassword" placeholder="Masukkan password" onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+      <br>
+      <button class="btn btn-primary" id="adminLoginBtn" onclick="adminLogin()">
+        <div class="spinner"></div>
+        <span class="btn-text">🔓 Masuk</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin Content (tersembunyi sebelum login) -->
+  <div class="admin-wrap" id="adminContent" style="display:none;">
+    <div class="admin-header">
+      <div class="admin-title">📊 Data Pendaftar SPPI KDKMP 2026</div>
+      <div class="search-box">
+        🔍
+        <input type="text" placeholder="Cari nama, NIK, formasi..." oninput="adminSearch(this.value)">
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="admin-stat">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total Pendaftar</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statKDKMP">0</div>
+        <div class="stat-label">Formasi KDKMP</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statKNMP">0</div>
+        <div class="stat-label">Formasi KNMP</div>
+      </div>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead id="adminTableHead"></thead>
+        <tbody id="adminTableBody">
+          <tr><td colspan="9" style="text-align:center;color:var(--gray-400);padding:32px;">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:12px;color:var(--gray-400);margin-top:10px;text-align:right;" id="adminCount"></div>
+  </div>
+
+</div><!-- end #section-admin -->
+
+<?!= include("script"); ?>
+</body>
+</html>
